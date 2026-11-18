@@ -1,0 +1,20 @@
+M dsk1
+C f1 10
+C f2 10
+C f3 10
+C f4 10
+C f5 10
+C f6 10
+C f7 10
+C f8 10
+C f9 10
+C f10 10
+C f11 10
+C f12 7
+D f2
+D f4
+D f6
+D f8
+D f10
+C big 127
+L

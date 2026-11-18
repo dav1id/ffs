@@ -1,0 +1,195 @@
+.            8
+..           8
+dir1         2
+dir2         2
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+fil3         5 KB
+.            6
+..           8
+sd1          2
+sd2          2
+sf1        1.5 KB
+sf2        3.5 KB
+.            4
+..           6
+df1        0.5 KB
+df2          1 KB
+.            6
+..           8
+sd1          4
+sd2          2
+sf1        1.5 KB
+sf2        3.5 KB
+.            8
+..           8
+dir1         6
+dir2         2
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+fil3         5 KB
+.            8
+..           8
+dir1         6
+dir2         2
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+fil3         5 KB
+.            2
+..           8
+.           10
+..          10
+dir1         6
+dir2         2
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+fil3         5 KB
+big        31.5 KB
+tbig       32.5 KB
+.            9
+..           9
+dir1         6
+dir2         2
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+big        31.5 KB
+tbig       32.5 KB
+.            8
+..           8
+dir2         2
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+big        31.5 KB
+tbig       32.5 KB
+.            9
+..           9
+nwf        2.5 KB
+dir2         2
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+big        31.5 KB
+tbig       32.5 KB
+.            5
+..           9
+d1           2
+d2           2
+d3           2
+.            3
+..           4
+deep         1 KB
+.            9
+..           9
+nwf        2.5 KB
+dir2         5
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+big        31.5 KB
+tbig       32.5 KB
+.            8
+..           8
+nwf        2.5 KB
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+big        31.5 KB
+tbig       32.5 KB
+.           11
+..          11
+nwf        2.5 KB
+frag       12.5 KB
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+f2           5 KB
+f4           5 KB
+big        31.5 KB
+tbig       32.5 KB
+.            7
+..          12
+a          0.5 KB
+b            1 KB
+c          1.5 KB
+d            2 KB
+e          2.5 KB
+.           11
+..          11
+nwf        2.5 KB
+frag       12.5 KB
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+f2           5 KB
+f4           5 KB
+big        31.5 KB
+tbig       32.5 KB
+.           21
+..          21
+nwf        2.5 KB
+frag       12.5 KB
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+f2           5 KB
+n1         0.5 KB
+f4           5 KB
+s2         0.5 KB
+n2         0.5 KB
+s4         0.5 KB
+n3         0.5 KB
+big        31.5 KB
+s6         0.5 KB
+n4         0.5 KB
+s8         0.5 KB
+tbig       32.5 KB
+n5         0.5 KB
+s10        0.5 KB
+.           21
+..          21
+nwf        2.5 KB
+frag       12.5 KB
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+f2           5 KB
+n1         0.5 KB
+f4           5 KB
+s2         0.5 KB
+n2         0.5 KB
+s4         0.5 KB
+n3         0.5 KB
+big        31.5 KB
+s6         0.5 KB
+n4         0.5 KB
+s8         0.5 KB
+tbig       32.5 KB
+n5         0.5 KB
+s10        0.5 KB
+.           21
+..          21
+nwf        2.5 KB
+frag       12.5 KB
+dir3         2
+fil1       0.5 KB
+fil2       2.5 KB
+f2           5 KB
+n1         0.5 KB
+f4           5 KB
+s2         0.5 KB
+n2         0.5 KB
+s4         0.5 KB
+n3         0.5 KB
+big        31.5 KB
+s6         0.5 KB
+n4         0.5 KB
+s8         0.5 KB
+tbig       32.5 KB
+n5         0.5 KB
+s10        0.5 KB

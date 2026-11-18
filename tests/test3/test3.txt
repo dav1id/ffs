@@ -1,0 +1,8 @@
+M dsk1
+C data 2
+B hello world this is block zero
+W data 0
+B second block content here
+W data 1
+R data 0
+L

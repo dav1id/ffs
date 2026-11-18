@@ -1,0 +1,17 @@
+Error: fil1 does not have block 1
+Error: fil2 does not have block 5
+Error: File or directory . already exists
+Error: File or directory .. already exists
+Error: File or directory fil1 already exists
+Error: File or directory FIL1 already exists
+Error: File or directory Fil1 already exists
+Error: File or directory FIL2 already exists
+Error: File or directory sf1 already exists
+Error: frag does not have block 25
+Error: Cannot find disk disk1
+Error: Cannot find disk fakedisk
+Error: Directory ghost does not exist
+Error: File or directory ghost does not exist
+Error: File ghost does not exist
+Error: File ghost does not exist
+Error: File vf does not exist

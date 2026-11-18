@@ -1,0 +1,46 @@
+
+#define BLOCK_SIZE 512 // bytes per block
+#define BYTES_PER_INODE 1024
+
+#define NUM_BLOCKS 1024 // Total number of blocks in system
+#define NUM_GROUPS 8    // Number of cylinder groups
+
+#define BLOCKS_PER_GROUP 128 
+#define INODES_PER_GROUP 60
+#define DATA_BLOCKS_PER_GROUP 127
+
+#define ROOT_PARENT 480  // Inode 480 is set to be root
+#define MAX_FILE_SIZE 127 // 64 Blocks
+
+void fs_mount(char *new_disk_name);
+void fs_create(char name[5], int size);
+void fs_delete(char name[5]);
+void fs_read(char name[5], int block_num);
+void fs_write(char name[5], int block_num);
+void fs_buff(uint8_t buff[BLOCK_SIZE]);
+void fs_ls(void);
+void fs_defrag(void);
+void fs_cd(char name[5]);
+
+typedef struct __attribute__((packed))
+{
+    char FS_name[4];
+    uint8_t inodes_per_group;
+    uint8_t num_groups;
+} Superblock;
+
+typedef struct __attribute__((packed))
+{
+    char name[5];
+    uint16_t parent_start; // 9 most significant bits are for parent inode (max 480) and rest 7 are for start block (max 127).
+    uint8_t flag_size;    // Most significant bit is isdir flag, rest 7 bits are file_size(max 127).
+} Inode;
+
+typedef struct __attribute__((packed))
+{
+    Superblock sb;
+    uint16_t group_statistics; // 3 most significant bits are group index, next 6 bits are number of free inodes, rest 7 are number of free blocks
+    uint8_t free_inode_bitmap[8];
+    uint8_t free_block_bitmap[16];
+    Inode inodes[INODES_PER_GROUP];
+} CylinderGroup;

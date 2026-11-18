@@ -1,0 +1,294 @@
+M dsk1
+C dir1 0
+C dir2 0
+C dir3 0
+C dir4 0
+C dir5 0
+C dir6 0
+C dir7 0
+C dir8 0
+L
+Y dir1
+C f1 10
+C f2 10
+C f3 10
+C f4 10
+C f5 10
+C f6 10
+C f7 10
+C f8 10
+C f9 10
+C f10 10
+C f11 10
+B Block zero data for f1 in dir1 - testing write and read
+W f1 0
+W f1 5
+B Block data for f2 testing purposes!!
+W f2 0
+W f2 9
+L
+Y ..
+Y dir2
+C g1 15
+C g2 15
+C g3 15
+C g4 15
+C g5 15
+C g6 5
+B Data written to g1 block 0 in dir2
+W g1 0
+W g1 14
+B Data written to g3 block 7
+W g3 7
+L
+Y ..
+Y dir3
+C h1 20
+C h2 20
+C h3 20
+C h4 20
+C h5 20
+B Writing to large file h1
+W h1 0
+W h1 10
+W h1 19
+B Writing to h3
+W h3 5
+W h3 15
+L
+Y ..
+Y dir4
+C i1 5
+C i2 5
+C i3 5
+C i4 5
+C i5 5
+C i6 5
+C i7 5
+C i8 5
+C i9 5
+C i10 5
+C i11 5
+C i12 5
+C i13 5
+C i14 5
+C i15 5
+C i16 5
+C i17 5
+C i18 5
+C i19 5
+C i20 5
+C i21 5
+C i22 5
+C i23 5
+B Data in i1 block 0
+W i1 0
+W i1 4
+B Data in i10 block 2
+W i10 2
+W i20 3
+L
+Y ..
+Y dir5
+C j1 8
+C j2 8
+C j3 8
+C j4 8
+C j5 8
+C j6 8
+C j7 8
+C j8 8
+C j9 8
+C j10 8
+C j11 8
+C j12 8
+C j13 8
+C j14 8
+B Writing across j files
+W j1 0
+W j2 0
+W j3 0
+W j4 0
+W j5 7
+W j6 7
+W j7 7
+L
+Y ..
+Y dir6
+C k1 30
+C k2 30
+C k3 30
+C k4 30
+B Large allocations in dir6
+W k1 0
+W k1 15
+W k1 29
+W k2 0
+W k3 10
+W k4 20
+L
+Y ..
+Y dir7
+C l1 3
+C l2 3
+C l3 3
+C l4 3
+C l5 3
+C l6 3
+C l7 3
+C l8 3
+C l9 3
+C l10 3
+C l11 3
+C l12 3
+C l13 3
+C l14 3
+C l15 3
+C l16 3
+C l17 3
+C l18 3
+C l19 3
+C l20 3
+B Writing to small files in dir7
+W l1 0
+W l5 1
+W l10 2
+W l15 0
+W l20 2
+L
+Y ..
+Y dir8
+C m1 1
+C m2 1
+C m3 1
+C m4 1
+C m5 1
+C m6 1
+C m7 1
+C m8 1
+C m9 1
+C m10 1
+C m11 1
+C m12 1
+C m13 1
+C m14 1
+C m15 1
+C m16 1
+C m17 1
+C m18 1
+C m19 1
+C m20 1
+B Single block files in dir8
+W m1 0
+W m5 0
+W m10 0
+W m15 0
+W m20 0
+L
+Y ..
+L
+D dir1
+D dir2
+L
+O
+Y dir3
+L
+D h2
+D h4
+L
+O
+Y ..
+Y dir4
+D i1
+D i3
+D i5
+D i7
+D i9
+D i11
+D i13
+D i15
+D i17
+D i19
+D i21
+D i23
+L
+O
+
+Y ..
+Y dir5
+D j2
+D j4
+D j6
+D j8
+D j10
+D j12
+D j14
+L
+O
+
+Y ..
+Y dir7
+D l2
+D l4
+D l6
+D l8
+D l10
+D l12
+D l14
+D l16
+D l18
+D l20
+L
+O
+Y ..
+L
+C nwdir 0
+Y nwdir
+C fill1 20
+C fill2 20
+C fill3 20
+C fill4 20
+C fill5 20
+B Filling up nwdir with large files after deletes
+W fill1 0
+W fill1 10
+W fill1 19
+W fill3 5
+W fill5 15
+L
+Y ..
+Y dir6
+D k1
+D k3
+L
+O
+C new1 50
+C new2 50
+B Writing to reallocated space in dir6
+W new1 0
+W new1 25
+W new1 49
+W new2 0
+W new2 49
+L
+Y ..
+Y dir8
+D m2
+D m4
+D m6
+D m8
+D m10
+D m12
+D m14
+D m16
+D m18
+D m20
+C big1 10
+B Big file after deletes in dir8
+W big1 0
+W big1 5
+W big1 9
+L
+O
+Y ..
+L

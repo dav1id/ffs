@@ -1,0 +1,148 @@
+M dsk1
+C dir1 0
+C dir2 0
+C dir3 0
+C fil1 1
+C fil2 5
+C fil3 10
+L
+Y dir1
+C sd1 0
+C sd2 0
+C sf1 3
+C sf2 7
+L
+Y sd1
+C df1 1
+C df2 2
+L
+Y ..
+L
+Y ..
+L
+B helloworld
+W fil1 0
+R fil1 0
+R fil1 1
+B TestData
+W fil2 0
+W fil2 4
+R fil2 0
+R fil2 4
+R fil2 5
+Y dir1
+Y sd1
+B DeepWrite
+W df1 0
+R df1 0
+Y ..
+Y ..
+Y ..
+L
+C . 0
+C .. 0
+C fil1 1
+Y dir2
+L
+Y ..
+C FIL1 1
+C Fil1 1
+C FIL2 1
+Y dir1
+C sf1 3
+Y ..
+C big 63
+C tbig 65
+L
+D fil3
+L
+D dir1
+L
+C nwf 5
+L
+Y dir2
+C d1 0
+C d2 0
+C d3 0
+L
+Y d1
+C ns1 0
+C ns2 0
+Y ns1
+C deep 2
+L
+Y ..
+Y ..
+Y ..
+Y ..
+L
+D dir2
+L
+C f1 10
+C f2 10
+C f3 10
+C f4 10
+C f5 10
+D f1
+D f3
+D f5
+O
+C frag 25
+L
+B AAAAAAAAAA
+W frag 0
+W frag 5
+W frag 10
+W frag 24
+R frag 0
+R frag 24
+R frag 25
+C dr4 0
+Y dr4
+C a 1
+C b 2
+C c 3
+C d 4
+C e 5
+L
+Y ..
+D dr4
+L
+C s1 1
+C s2 1
+C s3 1
+C s4 1
+C s5 1
+C s6 1
+C s7 1
+C s8 1
+C s9 1
+C s10 1
+D s1
+D s3
+D s5
+D s7
+D s9
+C n1 1
+C n2 1
+C n3 1
+C n4 1
+C n5 1
+L
+M disk1
+L
+M fakedisk
+Y ghost
+D ghost
+R ghost 0
+W ghost 0
+C vf 2
+B BlockData
+W vf 0
+B NewData
+W vf 1
+R vf 0
+R vf 1
+D vf
+R vf 0
+L

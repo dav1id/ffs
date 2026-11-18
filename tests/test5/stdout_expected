@@ -1,0 +1,240 @@
+.           10
+..          10
+dir1         2
+dir2         2
+dir3         2
+dir4         2
+dir5         2
+dir6         2
+dir7         2
+dir8         2
+.           13
+..          10
+f1           5 KB
+f2           5 KB
+f3           5 KB
+f4           5 KB
+f5           5 KB
+f6           5 KB
+f7           5 KB
+f8           5 KB
+f9           5 KB
+f10          5 KB
+f11          5 KB
+.            8
+..          10
+g1         7.5 KB
+g2         7.5 KB
+g3         7.5 KB
+g4         7.5 KB
+g5         7.5 KB
+g6         2.5 KB
+.            7
+..          10
+h4          10 KB
+h5          10 KB
+h3          10 KB
+h1          10 KB
+h2          10 KB
+.           25
+..          10
+i17        2.5 KB
+i18        2.5 KB
+i1         2.5 KB
+i3         2.5 KB
+i7         2.5 KB
+i12        2.5 KB
+i19        2.5 KB
+i2         2.5 KB
+i4         2.5 KB
+i8         2.5 KB
+i13        2.5 KB
+i20        2.5 KB
+i9         2.5 KB
+i14        2.5 KB
+i21        2.5 KB
+i5         2.5 KB
+i10        2.5 KB
+i15        2.5 KB
+i22        2.5 KB
+i6         2.5 KB
+i11        2.5 KB
+i16        2.5 KB
+i23        2.5 KB
+.           16
+..          10
+j1           4 KB
+j8           4 KB
+j2           4 KB
+j9           4 KB
+j3           4 KB
+j10          4 KB
+j4           4 KB
+j11          4 KB
+j5           4 KB
+j12          4 KB
+j6           4 KB
+j13          4 KB
+j7           4 KB
+j14          4 KB
+.            6
+..          10
+k1          15 KB
+k2          15 KB
+k3          15 KB
+k4          15 KB
+.           22
+..          10
+l1         1.5 KB
+l4         1.5 KB
+l7         1.5 KB
+l10        1.5 KB
+l13        1.5 KB
+l16        1.5 KB
+l19        1.5 KB
+l2         1.5 KB
+l5         1.5 KB
+l8         1.5 KB
+l11        1.5 KB
+l14        1.5 KB
+l17        1.5 KB
+l20        1.5 KB
+l3         1.5 KB
+l6         1.5 KB
+l9         1.5 KB
+l12        1.5 KB
+l15        1.5 KB
+l18        1.5 KB
+.           22
+..          10
+m1         0.5 KB
+m2         0.5 KB
+m6         0.5 KB
+m9         0.5 KB
+m12        0.5 KB
+m15        0.5 KB
+m18        0.5 KB
+m7         0.5 KB
+m10        0.5 KB
+m13        0.5 KB
+m16        0.5 KB
+m19        0.5 KB
+m3         0.5 KB
+m4         0.5 KB
+m5         0.5 KB
+m8         0.5 KB
+m11        0.5 KB
+m14        0.5 KB
+m17        0.5 KB
+m20        0.5 KB
+.           10
+..          10
+dir1        13
+dir2         8
+dir3         7
+dir4        25
+dir5        16
+dir6         6
+dir7        22
+dir8        22
+.            8
+..           8
+dir3         7
+dir4        25
+dir5        16
+dir6         6
+dir7        22
+dir8        22
+.            7
+..           8
+h4          10 KB
+h5          10 KB
+h3          10 KB
+h1          10 KB
+h2          10 KB
+.            5
+..           8
+h5          10 KB
+h3          10 KB
+h1          10 KB
+.           13
+..           8
+i18        2.5 KB
+i12        2.5 KB
+i2         2.5 KB
+i4         2.5 KB
+i8         2.5 KB
+i20        2.5 KB
+i14        2.5 KB
+i10        2.5 KB
+i22        2.5 KB
+i6         2.5 KB
+i16        2.5 KB
+.            9
+..           8
+j1           4 KB
+j9           4 KB
+j3           4 KB
+j11          4 KB
+j5           4 KB
+j13          4 KB
+j7           4 KB
+.           12
+..           8
+l1         1.5 KB
+l7         1.5 KB
+l13        1.5 KB
+l19        1.5 KB
+l5         1.5 KB
+l11        1.5 KB
+l17        1.5 KB
+l3         1.5 KB
+l9         1.5 KB
+l15        1.5 KB
+.            8
+..           8
+dir3         5
+dir4        13
+dir5         9
+dir6         6
+dir7        12
+dir8        22
+.            7
+..           9
+fill1       10 KB
+fill2       10 KB
+fill3       10 KB
+fill4       10 KB
+fill5       10 KB
+.            4
+..           9
+k2          15 KB
+k4          15 KB
+.            6
+..           9
+new1        25 KB
+k2          15 KB
+new2        25 KB
+k4          15 KB
+.           13
+..           9
+big1         5 KB
+m1         0.5 KB
+m9         0.5 KB
+m15        0.5 KB
+m7         0.5 KB
+m13        0.5 KB
+m19        0.5 KB
+m3         0.5 KB
+m5         0.5 KB
+m11        0.5 KB
+m17        0.5 KB
+.            9
+..           9
+nwdir        7
+dir3         5
+dir4        13
+dir5         9
+dir6         6
+dir7        12
+dir8        13

@@ -36,6 +36,7 @@ typedef struct __attribute__((packed))
     uint8_t flag_size;    // Most significant bit is isdir flag, rest 7 bits are file_size(max 127).
 } Inode;
 
+
 typedef struct __attribute__((packed))
 {
     Superblock sb;
@@ -44,3 +45,14 @@ typedef struct __attribute__((packed))
     uint8_t free_block_bitmap[16];
     Inode inodes[INODES_PER_GROUP];
 } CylinderGroup;
+
+/*
+ file size -> how many sectors that this file is going to occupy -> Does it have to be contiguous memory?
+ inodes only point to blocks that are currently in use
+
+ parent_inode is the physical address of the
+
+ init CylinderGroups and set the bitmaps for the free_inodes and blocks to 1. once a block needs to be allocated -> assign the block bitmap,
+ create an inode (or can init all inodes and then add 60 to the inodes cylindergroup)
+
+*/

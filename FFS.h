@@ -54,5 +54,23 @@ typedef struct __attribute__((packed))
 
  init CylinderGroups and set the bitmaps for the free_inodes and blocks to 1. once a block needs to be allocated -> assign the block bitmap,
  create an inode (or can init all inodes and then add 60 to the inodes cylindergroup)
-
 */
+
+// Allows me to split up my work to multiple .c files
+extern int cwd;
+extern char* disk_name;
+extern FILE *fp;
+
+extern uint8_t buffer[512];
+
+#define NUM_CYLINDER_GROUPS 8
+#define CYLINDER_GROUP_SIZE 64*1024 // 64 kbs, 1 KB = 1024 bytes
+
+#define DISK_SIZE 512000
+#define SUPERBLOCK_SIZE 6 //4 bytes for char, 2 bytes for uint8_t
+#define INODE_SIZE 8
+
+
+int block_in_range(Inode *inode, int block_num);
+int file_used(CylinderGroup* cylinder_group, int inode_index);
+int get_num_children(int idx);

@@ -2,21 +2,43 @@
 
 #include <stdio.h>
 #include <strings.h>
+#include <string.h>
 #include <stdint.h>
-
 
 static void copy_block(int g, int from, int to) {
     uint8_t tmp[BLOCK_SIZE];
-    fseek(fp, (long) g * CYLINDER_GROUP_SIZE + (long) from * BLOCK_SIZE, SEEK_SET);
-    fread(tmp, BLOCK_SIZE, 1, fp);
-    fseek(fp, (long) g * CYLINDER_GROUP_SIZE + (long) to * BLOCK_SIZE, SEEK_SET);
-    fwrite(tmp, BLOCK_SIZE, 1, fp);
+    fseek(disk_fp, (long) g * CYLINDER_GROUP_SIZE + (long) from * BLOCK_SIZE, SEEK_SET);
+    fread(tmp, BLOCK_SIZE, 1, disk_fp);
+    fseek(disk_fp, (long) g * CYLINDER_GROUP_SIZE + (long) to * BLOCK_SIZE, SEEK_SET);
+    fwrite(tmp, BLOCK_SIZE, 1, disk_fp);
 }
 
 static void zero_block(int g, int blk) {
     uint8_t zero[BLOCK_SIZE] = {0};
-    fseek(fp, (long) g * CYLINDER_GROUP_SIZE + (long) blk * BLOCK_SIZE, SEEK_SET);
-    fwrite(zero, BLOCK_SIZE, 1, fp);
+    fseek(disk_fp, (long) g * CYLINDER_GROUP_SIZE + (long) blk * BLOCK_SIZE, SEEK_SET);
+    fwrite(zero, BLOCK_SIZE, 1, disk_fp);
+}
+
+static int get_inode_order(int g, int order[]) {
+    CylinderGroup cg;
+    fseek(disk_fp, (long) g * CYLINDER_GROUP_SIZE, SEEK_SET);
+    fread(&cg, sizeof(CylinderGroup), 1, disk_fp);
+
+    int n = 0;
+    for (int j = 0; j < INODES_PER_GROUP; ++j) {
+        int used = (cg.free_inode_bitmap[j / 8] >> (7 - j % 8)) & 1;
+        if (!used || ((uint8_t)cg.inodes[j].flag_size >> 7)) continue;   // skip free inodes and dirs
+
+        int start = (uint16_t)(cg.inodes[j].parent_start << 9) >> 9;
+        int p = n;
+        while (p > 0 && ((uint16_t)(cg.inodes[order[p - 1]].parent_start << 9) >> 9) > start) {
+            order[p] = order[p - 1];
+            p--;
+        }
+        order[p] = j;
+        n++;
+    }
+    return n;
 }
 
 void fs_defrag(void) {
@@ -25,8 +47,8 @@ void fs_defrag(void) {
         int n = get_inode_order(g, order);        // file inodes, smallest start block first
 
         CylinderGroup cg;
-        fseek(fp, (long) g * CYLINDER_GROUP_SIZE, SEEK_SET);
-        fread(&cg, sizeof(CylinderGroup), 1, fp);
+        fseek(disk_fp, (long) g * CYLINDER_GROUP_SIZE, SEEK_SET);
+        fread(&cg, sizeof(CylinderGroup), 1, disk_fp);
 
         int next = 1;                              // first block after the metadata
         for (int k = 0; k < n; ++k) {
@@ -47,9 +69,9 @@ void fs_defrag(void) {
         for (int b = 0; b < next; ++b)
             cg.free_block_bitmap[b / 8] |= (uint8_t)(1 << (7 - b % 8));
 
-        fseek(fp, (long) g * CYLINDER_GROUP_SIZE, SEEK_SET);
-        fwrite(&cg, sizeof(CylinderGroup), 1, fp);
-        fflush(fp);
+        fseek(disk_fp, (long) g * CYLINDER_GROUP_SIZE, SEEK_SET);
+        fwrite(&cg, sizeof(CylinderGroup), 1, disk_fp);
+        fflush(disk_fp);
     }
 }
 

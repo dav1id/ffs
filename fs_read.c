@@ -1,30 +1,35 @@
 #include "FFS.h"
 
 #include <stdio.h>
-#include <string.h>
+#include <strings.h>
 #include <stdint.h>
 
-int read_block(char name[5], int block_num) {
+static int read_block(char name[5], int block_num) {
     CylinderGroup cylinder_group;
     Inode inode;
 
     for (int i = 0; i < NUM_CYLINDER_GROUPS; ++i) {
         int cylinder_offset = i*CYLINDER_GROUP_SIZE;
 
-        fseek(fp, cylinder_offset, SEEK_SET);
-        fread(&cylinder_group, sizeof(cylinder_group), 1, fp);
+        fseek(disk_fp, cylinder_offset, SEEK_SET);
+        fread(&cylinder_group, sizeof(cylinder_group), 1, disk_fp);
 
         for (int j = 0; j < INODES_PER_GROUP; ++j) {
+            if (!file_used(&cylinder_group, j)) continue;
             inode = cylinder_group.inodes[j];
-            if (strncasecmp(inode.name, name, 5) != 0) continue;
 
-            if (!block_in_range(inode, block_num)) {
+            if (strncasecmp(inode.name, name, 5) != 0) continue;
+            if (inode.parent_start >> 7 != cwd) continue;
+            if ((uint8_t)inode.flag_size >> 7) continue;
+
+            if (!block_in_range(&inode, block_num)) {
                 return -2;
             }
 
-            int block_offset = sizeof(CylinderGroup) + block_num*BLOCK_SIZE;
-            fseek(fp, block_offset, SEEK_CUR);
-            fread(buffer, sizeof(buffer), 1, fp);
+            int starting_block = (uint16_t)(inode.parent_start << 9) >> 9;
+            int block_offset = cylinder_offset + (starting_block + block_num) * BLOCK_SIZE;
+            fseek(disk_fp, block_offset, SEEK_SET);
+            fread(disk_buffer, BLOCK_SIZE, 1, disk_fp);
 
             return 0;
         }

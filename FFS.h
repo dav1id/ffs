@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <stdint.h>
 
 #define BLOCK_SIZE 512 // bytes per block
 #define BYTES_PER_INODE 1024
@@ -21,6 +23,7 @@ void fs_buff(uint8_t buff[BLOCK_SIZE]);
 void fs_ls(void);
 void fs_defrag(void);
 void fs_cd(char name[5]);
+
 
 typedef struct __attribute__((packed))
 {
@@ -59,14 +62,14 @@ typedef struct __attribute__((packed))
 // Allows me to split up my work to multiple .c files
 extern int cwd;
 extern char* disk_name;
-extern FILE *fp;
+extern FILE *disk_fp;
 
-extern uint8_t buffer[512];
+extern uint8_t disk_buffer[512];
 
 #define NUM_CYLINDER_GROUPS 8
-#define CYLINDER_GROUP_SIZE 64*1024 // 64 kbs, 1 KB = 1024 bytes
+#define CYLINDER_GROUP_SIZE (64*1024) // 64 kbs, 1 KB = 1024 bytes
 
-#define DISK_SIZE 512000
+#define DISK_SIZE 524288
 #define SUPERBLOCK_SIZE 6 //4 bytes for char, 2 bytes for uint8_t
 #define INODE_SIZE 8
 
@@ -74,3 +77,4 @@ extern uint8_t buffer[512];
 int block_in_range(Inode *inode, int block_num);
 int file_used(CylinderGroup* cylinder_group, int inode_index);
 int get_num_children(int idx);
+void update_group_statistics(CylinderGroup *cylinder_group, int group);

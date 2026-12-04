@@ -11,8 +11,8 @@ void print_parent_dir(int current_count) {
     }
 
     CylinderGroup cylinder_group;
-    fseek(fp, (long)(cwd / 60) * CYLINDER_GROUP_SIZE, SEEK_SET);
-    fread(&cylinder_group, sizeof(CylinderGroup), 1, fp);
+    fseek(disk_fp, (long)(cwd / 60) * CYLINDER_GROUP_SIZE, SEEK_SET);
+    fread(&cylinder_group, sizeof(CylinderGroup), 1, disk_fp);
     int parent = cylinder_group.inodes[cwd % 60].parent_start >> 7;
 
     printf("%-10s %3d\n", "..", get_num_children(parent));
@@ -27,8 +27,8 @@ void fs_ls(void) {
     for (int i = 0; i < NUM_CYLINDER_GROUPS; ++i) {
         int cylinder_offset = i*CYLINDER_GROUP_SIZE;
 
-        fseek(fp, cylinder_offset, SEEK_SET);
-        fread(&cylinder_group, sizeof(cylinder_group), 1, fp);
+        fseek(disk_fp, cylinder_offset, SEEK_SET);
+        fread(&cylinder_group, sizeof(cylinder_group), 1, disk_fp);
 
         for (int j = 0; j < INODES_PER_GROUP; ++j) {
             int used = (cylinder_group.free_inode_bitmap[j / 8] >> (7 - j % 8)) & 1;
@@ -61,8 +61,8 @@ int get_num_children(int idx) {
     int count = 0;
 
     for (int i = 0; i < NUM_CYLINDER_GROUPS; ++i) {
-        fseek(fp, (long) i * CYLINDER_GROUP_SIZE, SEEK_SET);
-        fread(&cg, sizeof(CylinderGroup), 1, fp);
+        fseek(disk_fp, (long) i * CYLINDER_GROUP_SIZE, SEEK_SET);
+        fread(&cg, sizeof(CylinderGroup), 1, disk_fp);
 
         for (int j = 0; j < INODES_PER_GROUP; ++j) {
             int used = (cg.free_inode_bitmap[j / 8] >> (7 - j % 8)) & 1;

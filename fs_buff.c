@@ -6,6 +6,6 @@
 
 
 void fs_buff(uint8_t buff[512]) {
-    memset(buffer, 0, sizeof(buffer));
-    memcpy(buffer, buff, 512);
+    memset(disk_buffer, 0, sizeof(disk_buffer));
+    memcpy(disk_buffer, buff, 512);
 }

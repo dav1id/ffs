@@ -1,94 +1,233 @@
 #include "FFS.h"
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 #include <stdint.h>
 
-FILE *fp = NULL;
+FILE *disk_fp = NULL;
 int cwd = 480;
 char* disk_name = NULL;
-uint8_t buffer[512] = {0};
+uint8_t disk_buffer[512] = {0};
 
-static size_t cylinder_group_size = sizeof(CylinderGroup);
+static char disk_name_buf[256];
 
-void fs_mount(char *new_disk_name){
-    // TODO: #5, #6, #7
-    disk_name = new_disk_name;
-    fp = fopen(new_disk_name, "wb");
+static Inode *inode_by_global_index(CylinderGroup groups[], int global_index) {
+    return &groups[global_index / INODES_PER_GROUP].inodes[global_index % INODES_PER_GROUP];
+}
 
-    if (fp < 0) {
-        char error_message[64] = "Error: Cannot Find ";
-        strcat(error_message, new_disk_name);
+static int inode_in_use(CylinderGroup groups[], int global_index) {
+    return file_used(&groups[global_index / INODES_PER_GROUP], global_index % INODES_PER_GROUP);
+}
+
+static int block_in_use(CylinderGroup *cylinder_group, int block_index) {
+    return (cylinder_group->free_block_bitmap[block_index / 8] >> (7 - block_index % 8)) & 1;
+}
+
+// 1
+static int inode_states_valid(CylinderGroup groups[]) {
+    static const uint8_t zero_inode[sizeof(Inode)] = {0};
+
+    for (int g = 0; g < NUM_CYLINDER_GROUPS; ++g) {
+        for (int j = 0; j < INODES_PER_GROUP; ++j) {
+            Inode *inode = &groups[g].inodes[j];
+
+            if (file_used(&groups[g], j)) {
+                if (inode->name[0] == 0) return 0;
+            } else if (memcmp(inode, zero_inode, sizeof(Inode)) != 0) {
+                return 0;
+            }
+        }
     }
+    return 1;
+}
 
-    size_t byte_offset = 0;
-    int cylinder_group = 0;
+// 2
+static int file_blocks_in_range(CylinderGroup groups[]) {
+    for (int g = 0; g < NUM_CYLINDER_GROUPS; ++g) {
+        for (int j = 0; j < INODES_PER_GROUP; ++j) {
+            if (!file_used(&groups[g], j)) continue;
 
-    while (byte_offset != DISK_SIZE) {
-        CylinderGroup cylinderGroup;
-        fread(&cylinderGroup, 1,  sizeof(CylinderGroup), fp);
+            Inode *inode = &groups[g].inodes[j];
+            int is_dir = (uint8_t)inode->flag_size >> 7;
+            if (is_dir) continue;
 
-        Superblock sb = cylinderGroup.sb;
-        uint16_t group_statistics;
+            int start_block = (uint16_t)(inode->parent_start << 9) >> 9;
+            int file_size = (uint8_t)(inode->flag_size << 1) >> 1;
+            int last_block = start_block + file_size - 1;
 
-        uint8_t free_inode_bitmap[8] = cylinderGroup.free_inode_bitmap;
-        uint8_t free_block_bitmap[16] = cylinderGroup.free_block_bitmap;
+            if (start_block < 1 || start_block > 127 || last_block < 1 || last_block > 127) return 0;
+        }
+    }
+    return 1;
+}
 
-        const Inode *inodes = cylinderGroup.inodes;
+// 3
+static int directories_have_no_blocks(CylinderGroup groups[]) {
+    for (int g = 0; g < NUM_CYLINDER_GROUPS; ++g) {
+        for (int j = 0; j < INODES_PER_GROUP; ++j) {
+            if (!file_used(&groups[g], j)) continue;
 
-        int max_block_size = 0;
+            Inode *inode = &groups[g].inodes[j];
+            int is_dir = (uint8_t)inode->flag_size >> 7;
+            if (!is_dir) continue;
 
-        for (int i = 0; i < INODES_PER_GROUP; ++i) {
-            Inode inode = inodes[i];
+            int start_block = (uint16_t)(inode->parent_start << 9) >> 9;
+            int file_size = (uint8_t)(inode->flag_size << 1) >> 1;
 
-            const int start_block = inode.parent_start << 9;
-            const int parent_inode = inode.parent_start >> 7;
+            if (start_block != 0 || file_size != 0) return 0;
+        }
+    }
+    return 1;
+}
 
-            const int is_dir = inode.flag_size >> 7;
-            const int file_size = inode.flag_size << 1;
+// 4
+static int parent_inodes_valid(CylinderGroup groups[]) {
+    for (int g = 0; g < NUM_CYLINDER_GROUPS; ++g) {
+        for (int j = 0; j < INODES_PER_GROUP; ++j) {
+            if (!file_used(&groups[g], j)) continue;
 
-            // 1
-            // get location in the fre_inode_bitmap
-            if (is_dir == 0) {
-                // 2
-                if (start_block < 1 || start_block > 127) // what to do about error
-                    fprintf(stderr, "Error: File system in %s is inconsistent (error code: %d)\n", disk_name, 2);
+            Inode *inode = &groups[g].inodes[j];
+            int parent_inode = inode->parent_start >> 7;
 
-            } else {
-                // 3
-                if (start_block != 0 || file_size > 0)
-                    fprintf(stderr, "Error: File system in %s is inconsistent (error code: %d)\n", disk_name, 3);
+            if (parent_inode == g * INODES_PER_GROUP + j || parent_inode > 480) return 0;
+
+            if (parent_inode < 480) {
+                Inode *parent = inode_by_global_index(groups, parent_inode);
+                int parent_is_dir = (uint8_t)parent->flag_size >> 7;
+
+                if (!inode_in_use(groups, parent_inode) || !parent_is_dir) return 0;
             }
+        }
+    }
+    return 1;
+}
 
-            //4
-            if (parent_inode % 60 == i || (parent_inode >= 481 && parent_inode <= 511))
-                fprintf(stderr, "Error: File system in %s is inconsistent (error code: %d)\n", disk_name, 4);
+// 5
+static int names_unique_in_parent(CylinderGroup groups[]) {
+    const int total_inodes = NUM_CYLINDER_GROUPS * INODES_PER_GROUP;
 
-            if (parent_inode >= 0 && parent_inode <= 479) {
-             /*
-                TODO: Then the parent inode must be in use and marked as a directory (4)
-              */
-            }
+    for (int a = 0; a < total_inodes; ++a) {
+        if (!inode_in_use(groups, a)) continue;
 
-            // 2
-            if (max_block_size > start_block)
-                max_block_size = start_block;
+        Inode *first = inode_by_global_index(groups, a);
+        int first_parent = first->parent_start >> 7;
+
+        for (int b = a + 1; b < total_inodes; ++b) {
+            if (!inode_in_use(groups, b)) continue;
+
+            Inode *second = inode_by_global_index(groups, b);
+            int second_parent = second->parent_start >> 7;
+            if (first_parent != second_parent) continue;
+
+            if (strncasecmp(first->name, second->name, 5) == 0) return 0;
+        }
+    }
+    return 1;
+}
+
+// 6
+static int blocks_allocated_exactly_once(CylinderGroup groups[]) {
+    for (int g = 0; g < NUM_CYLINDER_GROUPS; ++g) {
+        CylinderGroup *cylinder_group = &groups[g];
+        int owners[128] = {0};
+
+        for (int j = 0; j < INODES_PER_GROUP; ++j) {
+            if (!file_used(cylinder_group, j)) continue;
+
+            Inode *inode = &cylinder_group->inodes[j];
+            int is_dir = (uint8_t)inode->flag_size >> 7;
+            if (is_dir) continue;
+
+            int start_block = (uint16_t)(inode->parent_start << 9) >> 9;
+            int file_size = (uint8_t)(inode->flag_size << 1) >> 1;
+            for (int b = start_block; b < start_block + file_size && b < 128; ++b) owners[b]++;
         }
 
-        if (max_block_size > 127 || max_block_size < 1)
-           fprintf(stderr, "Error: File system in %s is inconsistent (error code: %d)\n", disk_name, 2); // handle error message
+        if (!block_in_use(cylinder_group, 0)) return 0;
 
+        for (int b = 1; b < 128; ++b) {
+            int marked_used = block_in_use(cylinder_group, b);
 
-        byte_offset += CYLINDER_GROUP_SIZE;
-        fseek(fp, byte_offset, SEEK_SET);
+            if (!marked_used && owners[b] > 0) return 0;
+            if (marked_used && owners[b] != 1) return 0;
+        }
     }
+    return 1;
 }
 
+// 7: group index and free counts match the statistics, last 4 inode bits are set
+static int group_statistics_match(CylinderGroup groups[]) {
+    for (int g = 0; g < NUM_CYLINDER_GROUPS; ++g) {
+        CylinderGroup *cylinder_group = &groups[g];
+        if ((cylinder_group->free_inode_bitmap[7] & 0x0F) != 0x0F) return 0;
 
-int block_in_range(const Inode *inode, int block_num) {
-    int size = inode->flag_size & 0x7F;      // low 7 bits = size in blocks
+        uint16_t group_statistics = cylinder_group->group_statistics;
+        int group_index = group_statistics >> 13;
+        int free_inodes = (uint16_t)(group_statistics << 3) >> 10;
+        int free_blocks = (uint16_t)(group_statistics << 9) >> 9;
+
+        uint64_t inode_bits;
+        uint64_t block_bits[2];
+        memcpy(&inode_bits, cylinder_group->free_inode_bitmap, 8);
+        memcpy(block_bits, cylinder_group->free_block_bitmap, 16);
+
+        int actual_free_inodes = 64 - __builtin_popcountll(inode_bits);   // the 4 padding bits are always 1
+        int actual_free_blocks = 128 - __builtin_popcountll(block_bits[0]) - __builtin_popcountll(block_bits[1]);
+
+        if (group_index != g || free_inodes != actual_free_inodes || free_blocks != actual_free_blocks) return 0;
+    }
+    return 1;
+}
+
+void fs_mount(char *new_disk_name) {
+    FILE *new_fp = fopen(new_disk_name, "r+b");      // r+b: read and write, doesn't erase
+    if (new_fp == NULL) {
+        fprintf(stderr, "Error: Cannot find disk %s\n", new_disk_name);
+        return;
+    }
+
+    CylinderGroup groups[NUM_CYLINDER_GROUPS];
+    for (int g = 0; g < NUM_CYLINDER_GROUPS; ++g) {
+        fseek(new_fp, (long) g * CYLINDER_GROUP_SIZE, SEEK_SET);
+        fread(&groups[g], sizeof(CylinderGroup), 1, new_fp);
+    }
+
+    int error_code = 0;
+    if (!inode_states_valid(groups)) error_code = 1;
+    else if (!file_blocks_in_range(groups)) error_code = 2;
+    else if (!directories_have_no_blocks(groups)) error_code = 3;
+    else if (!parent_inodes_valid(groups)) error_code = 4;
+    else if (!names_unique_in_parent(groups)) error_code = 5;
+    else if (!blocks_allocated_exactly_once(groups)) error_code = 6;
+    else if (!group_statistics_match(groups)) error_code = 7;
+
+    if (error_code != 0) {
+        fprintf(stderr, "Error: File system in %s is inconsistent (error code: %d)\n", new_disk_name, error_code);
+        fclose(new_fp);                              // keep using the previous disk, if any
+        return;
+    }
+
+    if (disk_fp != NULL) fclose(disk_fp);
+    disk_fp = new_fp;
+    strncpy(disk_name_buf, new_disk_name, sizeof(disk_name_buf) - 1);
+    disk_name = disk_name_buf;
+    cwd = 480;
+}
+
+int block_in_range(Inode *inode, int block_num) {
+    int size = (uint8_t)(inode->flag_size << 1) >> 1;
     return block_num >= 0 && block_num < size;
 }
-
 int file_used(CylinderGroup* cylinder_group, int inode_index) {
-    return cylinder_group.free_inode_bitmap[j / 8] >> (7 - inode_index % 8) & 1;
+    return cylinder_group->free_inode_bitmap[inode_index / 8] >> (7 - inode_index % 8) & 1;
+}
+
+void update_group_statistics(CylinderGroup *cylinder_group, int group) {
+    uint64_t inode_bits, block_bits[2];
+    memcpy(&inode_bits, cylinder_group->free_inode_bitmap, 8);
+    memcpy(block_bits, cylinder_group->free_block_bitmap, 16);
+
+    int free_inodes = 64 - __builtin_popcountll(inode_bits);   // the 4 padding bits are always 1
+    int free_blocks = 128 - __builtin_popcountll(block_bits[0]) - __builtin_popcountll(block_bits[1]);
+    cylinder_group->group_statistics = (uint16_t)((group << 13) | (free_inodes << 7) | free_blocks);
 }

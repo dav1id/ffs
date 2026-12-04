@@ -16,6 +16,7 @@ I utilised left-shift right, left-shift left, bit manipulation, and many other m
 3. https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html - Built-in functions like __builtin_popcountll that allowed me to count the number of 1's in an unsigned integer
 
 #Functions
+
 `fs_buff`:
 
 `fs_cd`:

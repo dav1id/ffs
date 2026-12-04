@@ -78,3 +78,4 @@ int block_in_range(Inode *inode, int block_num);
 int file_used(CylinderGroup* cylinder_group, int inode_index);
 int get_num_children(int idx);
 void update_group_statistics(CylinderGroup *cylinder_group, int group);
+int is_mounted(void);

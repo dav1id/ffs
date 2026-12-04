@@ -19,6 +19,8 @@ void print_parent_dir(int current_count) {
 }
 
 void fs_ls(void) {
+    if (!is_mounted()) return;
+
     CylinderGroup cylinder_group;
 
     char rows[480][32];
@@ -31,7 +33,7 @@ void fs_ls(void) {
         fread(&cylinder_group, sizeof(cylinder_group), 1, disk_fp);
 
         for (int j = 0; j < INODES_PER_GROUP; ++j) {
-            int used = (cylinder_group.free_inode_bitmap[j / 8] >> (7 - j % 8)) & 1;
+            int used = file_used(&cylinder_group, j);
             if (!used) continue;
 
             Inode inode = cylinder_group.inodes[j];
@@ -65,7 +67,7 @@ int get_num_children(int idx) {
         fread(&cg, sizeof(CylinderGroup), 1, disk_fp);
 
         for (int j = 0; j < INODES_PER_GROUP; ++j) {
-            int used = (cg.free_inode_bitmap[j / 8] >> (7 - j % 8)) & 1;
+            int used = file_used(&cg, j);
             if (!used) continue;
             if ((cg.inodes[j].parent_start >> 7) == idx) count++;
         }

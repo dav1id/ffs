@@ -7,6 +7,7 @@
 
 typedef struct { int full; int free_inodes; int free_blocks; } group_space;
 
+
 group_space cylinder_group_space(CylinderGroup cylinder_group, int size) {
     uint64_t bits;
     group_space grp_space;
@@ -22,7 +23,7 @@ group_space cylinder_group_space(CylinderGroup cylinder_group, int size) {
     grp_space.free_inodes = free_bits;
     grp_space.free_blocks = 128 - __builtin_popcountll(block_bits[0]) - __builtin_popcountll(block_bits[1]);
 
-    if (grp_space.free_inodes > 0 && grp_space.free_blocks >= size) {
+    if (grp_space.free_inodes > 0 && grp_space.free_blocks >= size && size < 127) {
         grp_space.full = 0;
     }
 
@@ -87,7 +88,7 @@ int create_file_dir(CylinderGroup* cylinder_group, char name[5], int size) {
 
         // basically nothing is going to let you interact with bits unless you do LSR/LSL
         for (int k = block_start; k < block_start + run; k++)
-            free_block_bitmap[k/8] |= (uint16_t) 1 << (7 - k%8);
+            free_block_bitmap[k/8] |= (uint16_t) 1 << (7 - k % 8);
 
         // Setting the (parent_start)
         uint16_t parent_start = (uint16_t)((cwd << 7) | block_start);
@@ -138,9 +139,9 @@ int select_cylinder_index(int size) {
     return blocks_found ? -1 : -2;
 }
 
-
-
 void fs_create(char name[5], int size) {
+    if (!is_mounted()) return;
+
     CylinderGroup cylinder_group;
 
     int group = cwd == 480 ? 0 : cwd / 60; // force the group for the root cylinder to be 0
@@ -184,6 +185,10 @@ void fs_create(char name[5], int size) {
     if (res == 0) {
         fseek(disk_fp, (long) group * CYLINDER_GROUP_SIZE, SEEK_SET);
         fwrite(&cylinder_group, sizeof(CylinderGroup), 1, disk_fp);
+        /*
+            the write instruction might be added to an I/O queue, waiting for it to be written
+            during the OS I/O burst. So fflush() forces this I/O burst
+         */
         fflush(disk_fp);
     }
 }

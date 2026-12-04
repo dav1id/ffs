@@ -59,11 +59,14 @@ int delete_by_inode(int parent_inode, char name[5], int name_cond) {
 }
 
 static void delete_children(int parent_inode) {
+    char unused_name[5] = {0};
     int child;
-    while ((child = delete_by_inode(parent_inode, "", 0)) != -1) delete_children(child);
+    while ((child = delete_by_inode(parent_inode, unused_name, 0)) != -1) delete_children(child);
 }
 
 void fs_delete(char name[5]) {
+    if (!is_mounted()) return;
+
     const int returned_inode = delete_by_inode(cwd, name, 1);
     if (returned_inode == -1) return;
     delete_children(returned_inode);

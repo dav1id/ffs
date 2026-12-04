@@ -46,6 +46,8 @@ int change_cd(char name[5]) {
 }
 
 void fs_cd(char name[5]) {
+    if (!is_mounted()) return;
+
     if (change_cd(name) < 0) {
         fprintf(stderr, "Error: Directory %.5s does not exist\n", name);
     }

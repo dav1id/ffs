@@ -15,26 +15,41 @@ I utilised left-shift right, left-shift left, bit manipulation, and many other m
 2. https://graphics.stanford.edu/~seander/bithacks.html - More tips on using bytes
 3. https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html - Built-in functions like __builtin_popcountll that allowed me to count the number of 1's in an unsigned integer
 
-# Functions
-
+# Syscalls Used in Functions
 `fs_buff`:
+N/A - Only accesses to memory
 
 `fs_cd`:
+[ fseek (lseek), fread (read), printf (stdout, write) ]
 
 `fs_create`:
+[ fseek (lseek), fread (read), fwrite (write), fflush (write), printf (stdout, write) ] 
 
 `fs_defrag`:
+[ fseek (lseek), fread (read), fwrite (write), fflush (write), printf (stdout, write) ]
 
 `fs_delete`:
+[ fseek (lseek), fread (read), fwrite (write), fflush (write), printf (stdout, write) ]
 
 `fs_ls`:
+[fseek (lseek), fread (read), printf (stdout, write) ]
 
 `fs_mount`:
+[fclose (close), fprintf(stdout, write)]
 
 `fs_read`:
+[fseek (lseek), fread (read)]
 
 `fs_write`:
+[fseek (lseek), fwrite (write), fflush (write), fprintf (write)]
 
-explains your design choices, lists the system calls you used to implement each function, and elaborates on
-how you tested your implementation. Make sure to cite all sources that you used in this file. You may use a
-markup language, such as Markdown, to format this plain text file.
+
+#Testing
+I tested my program using a docker container that had the image of a Linux machine. The image was updated when code was changed, and then specific test-cases were run after I entered into the container. The output of one of the test-cases was piped into an output/results.txt file, and then the `diff` keyword was used to find the difference between the expected and actual results.
+
+After, the program was duplicated and moved to a lab machine using `ssh`, to verify that it compiled.
+
+
+
+
+

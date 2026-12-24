@@ -1,8 +1,4 @@
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-# Name : David Ola
-# SID : 1811947
-# CCID : doola
-# - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+Forked from CMPUT379: OS Concepts, Assignment 3
 
 # Design Choices
 I tried to reduce the amount of redundant code by creating helper functions that were defined inside of my header. In-addition, I also created external variables to allow for every function to access consistent data. Since there was no multi-threading involved, these external functions didn't require any fixes to potential race conditions

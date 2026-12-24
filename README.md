@@ -40,10 +40,6 @@ N/A - Only accesses to memory
 [fseek (lseek), fwrite (write), fflush (write), fprintf (write)]
 
 
-#Testing
-I tested my program using a docker container that had the image of a Linux machine. The image was updated when code was changed, and then specific test-cases were run after I entered into the container. The output of one of the test-cases was piped into an output/results.txt file, and then the `diff` keyword was used to find the difference between the expected and actual results.
-
-After, the program was duplicated and moved to a lab machine using `ssh`, to verify that it compiled.
 
 
 
